@@ -1,0 +1,482 @@
+@import '@fontsource-variable/inter';
+@import '@fontsource-variable/outfit';
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root) {
+    animation-duration: 900ms;
+  }
+
+  ::view-transition-image-pair(root) {
+    isolation: isolate;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    transform-origin: var(--style-focus-x, 50%) var(--style-focus-y, 60%);
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(root) {
+    animation: style-scene-out 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: style-scene-in 900ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+
+  :root[data-style-transition='constellation']::view-transition-new(root) {
+    animation-name: constellation-scene-in;
+  }
+}
+
+@keyframes style-scene-out {
+  to {
+    filter: blur(8px);
+    transform: scale(1.035);
+  }
+}
+
+@keyframes style-scene-in {
+  from {
+    clip-path: circle(0 at var(--style-focus-x, 50%) var(--style-focus-y, 60%));
+    transform: scale(0.97) translateY(1vh);
+  }
+  to {
+    clip-path: circle(150vmax at var(--style-focus-x, 50%) var(--style-focus-y, 60%));
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes constellation-scene-in {
+  0% {
+    clip-path: circle(0 at var(--style-focus-x, 50%) var(--style-focus-y, 60%));
+    transform: scale(0.97);
+  }
+  46% {
+    clip-path: circle(75vmax at var(--style-focus-x, 50%) var(--style-focus-y, 60%));
+    transform: scale(1.055);
+  }
+  100% {
+    clip-path: circle(150vmax at var(--style-focus-x, 50%) var(--style-focus-y, 60%));
+    transform: scale(1);
+  }
+}
+
+:root {
+  --lyric: #dc372a;
+  --highlight: #ca415e;
+  --highlight-text: #fff1f3;
+  --secondary: #e7b9c2;
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body[data-mode='lock'] {
+  background: #000;
+  cursor: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  font-family: 'Inter Variable', 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  font-weight: 700;
+  font-synthesis: none;
+  text-rendering: geometricPrecision;
+}
+
+.visual-icon {
+  display: inline-flex;
+  width: 0.9em;
+  height: 0.9em;
+  transform-origin: 50% 60%;
+}
+
+.visual-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.visual-icon.emoji {
+  width: auto;
+  font-family: 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif;
+  font-size: 0.86em;
+  line-height: 1;
+}
+
+/* Icons that sit in the Code Visual and Cinematic styles. */
+.inline-icon {
+  margin-left: 0.22em;
+  vertical-align: -0.14em;
+}
+
+/* ---------- Shared ---------- */
+
+/* A layer (element or canvas) that covers the whole display. */
+.stage-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Code ---------- */
+
+.code-editor {
+  position: absolute;
+  top: 0;
+  font-family: 'Cascadia Code', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  font-weight: 500;
+}
+
+.code-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  height: 1.55em;
+  white-space: pre;
+  will-change: transform, opacity;
+}
+
+.code-row-active {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), transparent 80%);
+}
+
+.code-gutter {
+  flex: none;
+  width: 2.2em;
+  text-align: right;
+  color: var(--secondary);
+  opacity: 0.4;
+}
+
+.code-row-active .code-gutter {
+  opacity: 0.9;
+}
+
+.code-line {
+  color: var(--lyric);
+}
+
+.code-kw {
+  color: var(--highlight);
+  font-weight: 700;
+}
+
+.code-num,
+.code-punct {
+  color: var(--secondary);
+}
+
+.code-comment {
+  color: var(--secondary);
+  font-style: italic;
+  opacity: 0.6;
+}
+
+.code-icon {
+  color: var(--highlight);
+}
+
+.code-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 0.06em;
+  vertical-align: -0.18em;
+  background: var(--highlight);
+}
+
+/* Desktop overlay: a soft shadow keeps text legible on any wallpaper. */
+body[data-mode='always'] .code-line {
+  text-shadow: 0 0.02em 0.14em rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- "Press Esc to close" ---------- */
+
+.stage-hint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 5vh;
+  z-index: 10;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-family: 'Inter Variable', 'Segoe UI', sans-serif;
+  font-size: 1.9vh;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage-hint.show {
+  animation: stage-hint 3.4s ease forwards;
+}
+
+@keyframes stage-hint {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Lock-style clock ---------- */
+
+.lock-clock {
+  position: fixed;
+  top: 7vh;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.92);
+  font-family: 'Inter Variable', 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
+  pointer-events: none;
+}
+
+.lock-clock[hidden] {
+  display: none;
+}
+
+.lock-time {
+  font-size: 9.5vh;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.lock-date {
+  margin-top: 1.2vh;
+  font-size: 2.4vh;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+/* ---------- Cinematic ---------- */
+.cine { overflow: hidden; }
+.cine-art {
+  position: absolute; inset: 0;
+  background: var(--art, none) center / cover, radial-gradient(ellipse at 40% 50%, var(--highlight), transparent 60%), #101018;
+  filter: blur(0.9vh) saturate(1.3) brightness(0.65);
+}
+.cine-shade { background: radial-gradient(ellipse at center, transparent 30%, rgba(0, 0, 0, 0.7)); }
+.cine-overlay .cine-art, .cine-overlay .cine-shade { display: none; }
+.cine i { position: absolute; left: 0; top: 0; width: 1.6vh; height: 1px; background: rgba(255, 255, 255, 0.45); }
+.cine-word {
+  position: absolute; left: 0; top: 0; white-space: nowrap; color: #fff;
+  font-weight: 800; letter-spacing: -0.04em; text-shadow: 0 0 0.25em rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- Glowing screen edge and serif clock, as in the reference videos ---------- */
+body[data-mode='lock']::after {
+  content: ''; position: fixed; inset: 0; z-index: 9; pointer-events: none;
+  box-shadow: inset 0 0 0 0.35vh rgba(255, 255, 255, 0.85), inset 0 0 4vh 0.6vh rgba(255, 255, 255, 0.45);
+  animation: edge 4s ease-in-out infinite alternate;
+}
+@keyframes edge { from { opacity: 0.55; } to { opacity: 1; } }
+.lock-clock { display: flex; flex-direction: column-reverse; align-items: center; }
+.lock-clock[hidden] { display: none; }
+.lock-time { font-family: 'Palatino Linotype', Georgia, serif; font-style: italic; font-weight: 400; opacity: 0.75; }
+.lock-date { margin: 0 0 0.6vh; }
+
+/* ---------- Code scenes ---------- */
+body[data-mode='lock'][data-style^='code'] { background: radial-gradient(ellipse at 50% 60%, #6d1830, #25070f 65%, #0c0206); }
+.code-back { position: absolute; left: 0; top: 0; width: 100%; color: var(--secondary); filter: blur(1px); }
+.code-back pre { margin: 0 6vw; font: 2.6vh/1.6 'Cascadia Code', Consolas, monospace; }
+body[data-mode='always'] .code-back { display: none; }
+.code-row-active { background: rgba(200, 220, 230, 0.22); }
+.code-term .code-gutter { visibility: hidden; }
+.code-term .code-line, .code-term .code-line span { color: #9dffb0; text-shadow: 0 0 0.5em #3f8; }
+.code-term .code-row-active { background: none; }
+.code-term .code-row-active .code-line::before { content: '> '; }
+.code-pop, .code-big { position: absolute; font-family: 'Cascadia Code', Consolas, monospace; color: #fff; }
+.code-pop { left: 30%; top: 46%; min-width: 36%; padding: 2vh 2vw; font-size: 3vh; background: rgba(70, 55, 60, 0.94); border: 1px solid #a88; border-radius: 6px; box-shadow: 0 2vh 5vh #000; }
+.code-pop b { color: #ff5d5d; }
+.code-pop small, .code-pop i { display: block; margin-top: 1.2vh; font-size: 0.65em; font-style: normal; opacity: 0.75; }
+.code-pop i { color: #7cc4ff; }
+.code-big { left: 0; right: 0; top: 52%; text-align: center; font-size: 12vw; line-height: 1.1; text-shadow: 0 0 0.2em #d9f; }
+.code-pop[hidden], .code-big[hidden], .cover[hidden] { display: none; }
+
+/* ---------- Constellation smoke ---------- */
+body[data-mode='lock'][data-style='constellation']::before {
+  content: ''; position: fixed; inset: -20%; filter: blur(4vh);
+  background: radial-gradient(ellipse 40% 8% at 30% 45%, #ffffff38, transparent), radial-gradient(ellipse 35% 6% at 65% 65%, #ffffff2e, transparent), radial-gradient(ellipse 20% 25% at 75% 30%, #ffffff1c, transparent);
+  animation: smoke 11s ease-in-out infinite alternate;
+}
+@keyframes smoke { to { transform: translate(8%, -5%) rotate(9deg) scale(1.15); } }
+
+/* ---------- Cover card ---------- */
+.cover { position: fixed; inset: 0; opacity: 0; transition: opacity 0.6s; pointer-events: none; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 12vh; color: #fff; font-family: 'Inter Variable', sans-serif; }
+.cover.show { opacity: 1; }
+body[data-mode='always'] .cover { display: none; }
+.cover-glow { position: absolute; inset: 0; background: var(--art) center / cover; filter: blur(9vh) saturate(1.8); }
+body[data-style='constellation'] .cover-glow { background: #000; filter: none; }
+.cover-glow svg { display: none; }
+body[data-style='constellation'] .cover-glow svg { display: block; width: 100%; height: 100%; fill: none; stroke: #eee; stroke-width: 5; }
+.cover-art { position: relative; width: 36vh; height: 44vh; background: var(--art, none) center / cover, #151515; box-shadow: 0 3vh 8vh #0009; }
+.cover-player { position: relative; width: 36vh; margin-top: 2.5vh; text-align: center; font-size: 1.8vh; }
+.cover-player b, .cover-player span { display: block; }
+.cover-player span { opacity: 0.7; }
+.cover-player em { display: block; height: 0.4vh; margin-top: 1.2vh; background: #fff4; }
+.cover-player u { display: block; height: 100%; background: #fff; }
+.cover-player p { font-size: 2.6vh; letter-spacing: 0.6em; margin: 1.2vh 0; }
+
+.const-art { background: var(--art, none) center top / cover; opacity: 0.3; -webkit-mask-image: linear-gradient(#000 8%, transparent 45%); }
+body[data-mode='always'] .const-art { display: none; }
+body[data-mode='lock'][data-style='constellation']::after {
+  box-shadow: inset 0 0 0 0.6vh #fff, inset 0 0 7vh 1.5vh rgba(255, 255, 255, 0.7);
+}
+
+/* ---------- Finish: smoke, edge light, glass player ---------- */
+body[data-mode='lock'][data-style='constellation']::before,
+body[data-mode='always'] .cine::after { content: none; }
+body[data-mode='lock'][data-style='constellation']::before { content: ''; inset: -12%; filter: none; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201600%20900%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeTurbulence%20baseFrequency%3D%27.004%27%20numOctaves%3D%272%27%20seed%3D%277%27/%3E%3CfeDisplacementMap%20in%3D%27SourceGraphic%27%20scale%3D%27260%27/%3E%3CfeGaussianBlur%20stdDeviation%3D%2714%27/%3E%3C/filter%3E%3Cg%20filter%3D%27url%28%23f%29%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M-100%20620C300%20300%20500%20760%20850%20500S1350%20250%201700%20420%27%20stroke-width%3D%2746%27%20opacity%3D%27.34%27/%3E%3Cpath%20d%3D%27M-100%20250C350%20420%20600%2090%201000%20300S1450%20600%201700%20700%27%20stroke-width%3D%2728%27%20opacity%3D%27.24%27/%3E%3Cpath%20d%3D%27M200%20950C300%20650%20700%20800%20750%20-50%27%20stroke-width%3D%2770%27%20opacity%3D%27.12%27/%3E%3C/g%3E%3C/svg%3E") center / cover; }
+.cine::after { content: ''; position: absolute; inset: -12%; background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201600%20900%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeTurbulence%20baseFrequency%3D%27.004%27%20numOctaves%3D%272%27%20seed%3D%277%27/%3E%3CfeDisplacementMap%20in%3D%27SourceGraphic%27%20scale%3D%27260%27/%3E%3CfeGaussianBlur%20stdDeviation%3D%2714%27/%3E%3C/filter%3E%3Cg%20filter%3D%27url%28%23f%29%27%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M-100%20620C300%20300%20500%20760%20850%20500S1350%20250%201700%20420%27%20stroke-width%3D%2746%27%20opacity%3D%27.34%27/%3E%3Cpath%20d%3D%27M-100%20250C350%20420%20600%2090%201000%20300S1450%20600%201700%20700%27%20stroke-width%3D%2728%27%20opacity%3D%27.24%27/%3E%3Cpath%20d%3D%27M200%20950C300%20650%20700%20800%20750%20-50%27%20stroke-width%3D%2770%27%20opacity%3D%27.12%27/%3E%3C/g%3E%3C/svg%3E") center / cover; opacity: 0.7; }
+.const-art { background-position: center 42%; opacity: 0.9; -webkit-mask-image: linear-gradient(#000 16%, transparent 34%); }
+body[data-mode='lock']::after,
+body[data-mode='lock'][data-style='constellation']::after {
+  box-shadow:
+    inset 0 -0.35vh 0.2vh #fff, inset 0.3vh 0 0.2vh #fff, inset -0.3vh 0 0.2vh #fff, inset 0 0.15vh 0 #fff8,
+    inset 0 -3vh 4vh -1vh #fffc, inset 3vh 0 4vh -1.6vh #fffa, inset -3vh 0 4vh -1.6vh #fffa,
+    inset 0 0 14vh 1vh #ffffff30;
+}
+body[data-style='constellation'] .lock-time { font-family: 'Inter Variable', sans-serif; font-style: normal; font-weight: 700; opacity: 0.55; }
+.lock-clock { text-shadow: 0 0 1.5vh #000, 0 0 3vh #000, 0 0 5vh #000; }
+.cover-player { display: grid; grid-template-columns: 6vh 1fr; column-gap: 1.4vh; align-items: center; text-align: left; width: 42vh; box-sizing: border-box; padding: 1.8vh; border-radius: 2.2vh; background: rgba(30, 30, 36, 0.55); border: 1px solid #fff3; backdrop-filter: blur(2vh); box-shadow: 0 2vh 5vh #000a; }
+.cover-player i { grid-row: span 2; width: 6vh; height: 6vh; border-radius: 1vh; background: var(--art, none) center / cover, #222; }
+.cover-player b, .cover-player span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cover-player em, .cover-player p { grid-column: span 2; text-align: center; }
+.cover-player p { margin-bottom: 0; }
+
+/* ---------- Control bar ---------- */
+.dock { position: fixed; left: 50%; bottom: 5vh; z-index: 20; display: flex; align-items: center; gap: 6px; padding: 8px 10px; color: #fff; font: 500 13px 'Inter Variable', sans-serif; white-space: nowrap;
+  border-radius: 999px; background: rgba(28, 28, 32, 0.6); border: 1px solid #ffffff2e; backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 12px 40px #0008, inset 0 1px 0 #ffffff1f;
+  opacity: 0; transform: translate(-50%, 14px) scale(0.96); pointer-events: none; transition: opacity 0.35s, transform 0.45s cubic-bezier(.2,.9,.2,1); }
+body[data-mode='lock'].controls .dock { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+body[data-mode='lock'].controls, body[data-mode='lock'].controls * { cursor: default !important; }
+.dock button { width: 32px; height: 32px; border: 0; border-radius: 50%; background: transparent; color: inherit; font-size: 17px; transition: background 0.2s; }
+.dock button:hover { background: #ffffff24; }
+.dock b { min-width: 120px; text-align: center; font-weight: 600; }
+.dock small { min-width: 54px; text-align: center; opacity: 0.65; font-variant-numeric: tabular-nums; }
+.dock i { width: 1px; height: 18px; background: #ffffff2e; }
+
+/* ---------- Constellation backdrop: the same dark look for any cover ---------- */
+body[data-mode='lock'][data-style='constellation'] { background: #0b0b12; }
+body[data-mode='lock'][data-style='constellation']::before { background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%201600%20900%27%3E%3Cfilter%20id%3D%27a%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%274%27/%3E%3C/filter%3E%3Cfilter%20id%3D%27b%27%20x%3D%27-30%25%27%20y%3D%27-30%25%27%20width%3D%27160%25%27%20height%3D%27160%25%27%3E%3CfeGaussianBlur%20stdDeviation%3D%2724%27/%3E%3C/filter%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27white%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M-60%20760C120%20690%20250%20830%20330%20700S300%20470%20470%20440S640%20560%20780%20450S900%20250%201100%20290S1330%20200%201360%2090S1480%20-20%201560%20-60%27%20stroke-width%3D%2760%27%20opacity%3D%27.12%27%20filter%3D%27url%28%23b%29%27/%3E%3Cpath%20d%3D%27M-60%20760C120%20690%20250%20830%20330%20700S300%20470%20470%20440S640%20560%20780%20450S900%20250%201100%20290S1330%20200%201360%2090S1480%20-20%201560%20-60%27%20stroke-width%3D%2716%27%20opacity%3D%27.28%27%20filter%3D%27url%28%23a%29%27/%3E%3Cpath%20d%3D%27M-60%20760C120%20690%20250%20830%20330%20700S300%20470%20470%20440S640%20560%20780%20450S900%20250%201100%20290S1330%20200%201360%2090S1480%20-20%201560%20-60%27%20stroke-width%3D%275%27%20opacity%3D%27.5%27%20filter%3D%27url%28%23a%29%27/%3E%3Cpath%20d%3D%27M1700%20640C1540%20600%201520%20760%201380%20770S1200%20660%201080%20780S960%20940%20900%20980%27%20stroke-width%3D%2760%27%20opacity%3D%27.12%27%20filter%3D%27url%28%23b%29%27/%3E%3Cpath%20d%3D%27M1700%20640C1540%20600%201520%20760%201380%20770S1200%20660%201080%20780S960%20940%20900%20980%27%20stroke-width%3D%2716%27%20opacity%3D%27.28%27%20filter%3D%27url%28%23a%29%27/%3E%3Cpath%20d%3D%27M1700%20640C1540%20600%201520%20760%201380%20770S1200%20660%201080%20780S960%20940%20900%20980%27%20stroke-width%3D%275%27%20opacity%3D%27.5%27%20filter%3D%27url%28%23a%29%27/%3E%3C/g%3E%3C/svg%3E"); }
+.const-art { background: none; opacity: 1; -webkit-mask-image: none; overflow: hidden; }
+.const-art::before, .const-art::after { content: ''; position: absolute; inset: -3%; background: var(--art, none) center 42% / cover; mix-blend-mode: screen; }
+.const-art::before { filter: blur(3vh) saturate(0.5) brightness(0.3); opacity: 0.55; }
+.const-art::after { filter: saturate(0.8) brightness(0.65); opacity: 0.6; -webkit-mask-image: linear-gradient(#000 4%, #0006 18%, transparent 36%); }
+
+/* ---------- Edge light (painted by edge-light.ts) ---------- */
+body[data-mode='lock']::after, body[data-mode='lock'][data-style='constellation']::after { content: none; }
+.edge { position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: 0.86; }
+.edge canvas { width: 100%; height: 100%; display: block; }
+body[data-mode='always'] .edge { display: none; }
+
+.cine-word > span { display: inline-block; }
+.cine-word.now > span { scale: calc(1 + var(--beat, 0) * 0.18); }
+.cine-ghost { position: absolute; left: 50%; translate: -50% -50%; white-space: nowrap; color: #fff; font-weight: 800; letter-spacing: -0.04em; opacity: 0.16; filter: blur(2.2vh); scale: calc(1 + var(--beat, 0) * 0.1); will-change: scale; }
+
+/* Everything breathes with the bass: the sung word most, then the backdrop copy and the cloud. */
+.cine-word > span { scale: calc(1 + var(--beat, 0) * 0.09); }
+.cine-word.now > span { scale: calc(1 + var(--beat, 0) * 0.22); }
+.cine-ghost { scale: calc(1 + var(--beat, 0) * 0.32); opacity: calc(0.14 + var(--beat, 0) * 0.22); }
+
+.cine-word > span { scale: calc(1 + var(--beat, 0) * 0.16); }
+.cine-word.now > span { scale: calc(1 + var(--beat, 0) * 0.34); }
+
+/* Waiting words are light; only the sung one is heavy, capital and bright. */
+.cine-word { font-weight: 500; }
+.cine-word.now { font-weight: 900; text-transform: uppercase; text-shadow: 0 0 0.3em #fff8, 0 0.05em 0.3em #000c; }
+.cine-word > span, .cine-word.now > span { scale: 1; }
+
+.cine-word, .cine-ghost { font-family: 'Outfit Variable', 'Inter Variable', sans-serif; letter-spacing: -0.015em; }
+.cine-word { font-weight: 300; }
+.cine-word.now { font-weight: 800; letter-spacing: 0.01em; }
+
+.cine-word {
+  transition: color 760ms cubic-bezier(.22,.61,.36,1), text-shadow 760ms cubic-bezier(.22,.61,.36,1);
+}
+.cine-word.cine-tinted {
+  color: color-mix(in srgb, #fff 48%, var(--cine-accent, var(--lyric)) 52%);
+  text-shadow: 0 0 0.3em color-mix(in srgb, #fff 38%, var(--cine-accent, var(--lyric)) 62%);
+}
+.cine-word.now.cine-tinted {
+  color: color-mix(in srgb, #fff 68%, var(--cine-accent, var(--lyric)) 32%);
+  text-shadow: 0 0 0.34em color-mix(in srgb, #fff 58%, var(--cine-accent, var(--lyric)) 42%), 0 0.05em 0.3em #000c;
+}
+.cine-ghost {
+  color: color-mix(in srgb, #fff 68%, var(--cine-accent, var(--lyric)) 32%);
+  filter: blur(var(--cine-blur, 2.2vh));
+  text-shadow: 0 0 4vh color-mix(in srgb, #fff 32%, var(--cine-accent, var(--lyric)) 68%);
+  transition: color 760ms cubic-bezier(.22,.61,.36,1), filter 760ms cubic-bezier(.22,.61,.36,1), text-shadow 760ms cubic-bezier(.22,.61,.36,1);
+}
+
+.cine-dust { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cine-art, .cine::after { will-change: transform; }
+
+/* Invisible things are no longer drawn at all (the blurred cover card was the big one). */
+.cover { visibility: hidden; transition: opacity 0.6s, visibility 0.6s; }
+.cover.show { visibility: visible; }
+body:not(.controls) .dock { visibility: hidden; transition: opacity 0.35s, transform 0.45s, visibility 0.45s; }
+
+/* LOW POWER START */
+.cine-art { transform: none !important; will-change: auto; }
+.cine::after { animation: none !important; will-change: auto; }
+.cine-word { transition: none !important; }
+.dock, .mini, .cover-player { backdrop-filter: none !important; background-color: rgba(24, 24, 30, 0.85) !important; }
+/* LOW POWER END */
+
+.mono-emoji { width: 0.85em; height: 0.85em; }
+
+/* ---------- Font button and display switch ---------- */
+.fontpick { position: fixed; left: 2.5vh; bottom: 2.5vh; z-index: 20; display: none; padding: 1.1vh 2vh; white-space: pre; color: #fff; font: 500 1.6vh var(--stage-font, 'Inter Variable'), sans-serif;
+  border-radius: 999px; background: rgba(24, 24, 30, 0.5); border: 1px solid #ffffff30; backdrop-filter: blur(18px); opacity: 0.6; transition: opacity 0.3s; }
+.fontpick:hover { opacity: 1; }
+body[data-mode='lock'].lyrics-on:not([data-style^='code']) .fontpick { display: block; }
+body.controls .fontpick { cursor: default !important; }
+.dock .displaypick { width: auto; padding: 0 12px; border-radius: 999px; font-size: 13px; }
+.dock .displaypick[hidden] { display: none; }
+body[data-font]:not([data-style^='code']) #stage, body[data-font]:not([data-style^='code']) #stage * { font-family: var(--stage-font) !important; }
+
+/* ---------- Dropdown menus ---------- */
+.menu { position: fixed; z-index: 30; display: flex; flex-direction: column; gap: 2px; min-width: 190px; max-height: 60vh; overflow-y: auto; padding: 6px; color: #fff;
+  border-radius: 16px; background: rgba(28, 28, 32, 0.82); border: 1px solid #ffffff2e; backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 18px 48px #000a, inset 0 1px 0 #ffffff1f;
+  animation: menu-in 0.22s cubic-bezier(.2,.9,.2,1); transform-origin: 50% 100%; }
+.menu button { display: flex; justify-content: space-between; gap: 18px; padding: 8px 12px; border: 0; border-radius: 10px; background: none; color: inherit; font: 500 14px 'Inter Variable', sans-serif; text-align: left; white-space: pre; }
+.menu button:hover, .menu button:focus-visible { background: #ffffff1f; outline: none; }
+.menu button[aria-checked='true'] { background: #ffffff17; }
+.menu button[aria-checked='true']::after { content: '✓'; font-family: 'Inter Variable', sans-serif; }
+body .menu, body .menu * { cursor: default !important; }
+@keyframes menu-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+
+/* The cover card can be clicked while it is up. */
+body[data-mode='lock'] .cover.show .cover-player { pointer-events: auto; z-index: 1; }
+.cover-player em { cursor: pointer; }
+.cover-player p button { border: 0; background: none; color: inherit; font: inherit; letter-spacing: 0; padding: 0.4vh 1.8vh; border-radius: 1vh; }
+.cover-player p button:hover { background: #ffffff24; }

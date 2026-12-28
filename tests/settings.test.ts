@@ -1,0 +1,115 @@
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
+import { DEFAULT_SETTINGS, SettingsStore, sanitizeSettings } from '../src/main/settings'
+import { STYLE_IDS } from '../src/shared/types'
+
+const tempFile = (): string => join(mkdtempSync(join(tmpdir(), 'tal-settings-')), 'settings.json')
+
+describe('sanitizeSettings', () => {
+  it('offers only the retained styles and falls back from removed styles', () => {
+    expect(STYLE_IDS).toEqual(['cinematic', 'constellation', 'code', 'code-visual'])
+    expect(DEFAULT_SETTINGS.style).toBe('cinematic')
+    expect(sanitizeSettings({ style: 'ship' }).style).toBe('cinematic')
+  })
+
+  it('returns defaults for missing or non-object input', () => {
+    expect(sanitizeSettings(undefined)).toEqual(DEFAULT_SETTINGS)
+    expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS)
+    expect(sanitizeSettings('nope')).toEqual(DEFAULT_SETTINGS)
+  })
+
+  it('uses precise word timing by default and can turn it off', () => {
+    expect(DEFAULT_SETTINGS.wordLevel).toBe(true)
+    expect(sanitizeSettings({ wordLevel: false }).wordLevel).toBe(false)
+    expect(sanitizeSettings({ wordLevel: 1 }).wordLevel).toBe(true)
+  })
+
+  it('keeps the lyrics screen on one display unless asked for every display', () => {
+    expect(DEFAULT_SETTINGS.everyDisplay).toBe(false)
+    expect(sanitizeSettings({ everyDisplay: true }).everyDisplay).toBe(true)
+    expect(sanitizeSettings({ everyDisplay: 'yes' }).everyDisplay).toBe(false)
+  })
+
+  it('does not lock Windows from the lyrics screen unless asked to', () => {
+    expect(DEFAULT_SETTINGS.lockOnReturn).toBe(false)
+    expect(sanitizeSettings({ lockOnReturn: 'yes' }).lockOnReturn).toBe(false)
+  })
+
+  it('repairs each invalid field on its own', () => {
+    const s = sanitizeSettings({
+      style: 'x',
+      offsetMs: 99999,
+      colors: { lyric: 'red', highlight: '#00FF00' },
+      idleMinutes: 3,
+      showOn: 'always'
+    })
+    expect(s.style).toBe('cinematic')
+    expect(s.offsetMs).toBe(1000)
+    expect(s.colors.lyric).toBe(DEFAULT_SETTINGS.colors.lyric)
+    expect(s.colors.highlight).toBe('#00ff00')
+    expect(s.colors.secondary).toBe(DEFAULT_SETTINGS.colors.secondary)
+    expect(s.idleMinutes).toBe(2)
+    expect(s.showOn).toBe('always')
+  })
+
+  it('keeps valid values and rounds the offset', () => {
+    const s = sanitizeSettings({
+      style: 'code-visual',
+      showOn: 'lock',
+      displayId: 42,
+      autoSync: true,
+      offsetMs: -250.4,
+      idleMinutes: 0,
+      allPlayers: true,
+      launchAtLogin: true,
+      welcomed: true,
+      lockOnReturn: true
+    })
+    expect(s).toMatchObject({
+      lockOnReturn: true,
+      style: 'code-visual',
+      displayId: 42,
+      autoSync: true,
+      offsetMs: -250,
+      idleMinutes: 0,
+      allPlayers: true,
+      launchAtLogin: true,
+      welcomed: true
+    })
+  })
+})
+
+describe('SettingsStore', () => {
+  it('persists updates across instances', () => {
+    const file = tempFile()
+    new SettingsStore(file).update({ style: 'code', offsetMs: -250 })
+    const reopened = new SettingsStore(file)
+    expect(reopened.get().style).toBe('code')
+    expect(JSON.parse(readFileSync(file, 'utf8')).offsetMs).toBe(-250)
+  })
+
+  it('merges partial colour updates', () => {
+    const store = new SettingsStore(tempFile())
+    store.update({ colors: { ...store.get().colors, lyric: '#112233' } })
+    expect(store.get().colors).toEqual({ ...DEFAULT_SETTINGS.colors, lyric: '#112233' })
+  })
+
+  it('notifies listeners and supports unsubscribe', () => {
+    const store = new SettingsStore(tempFile())
+    const listener = vi.fn()
+    const off = store.onChange(listener)
+    store.update({ autoSync: true })
+    off()
+    store.update({ autoSync: false })
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(listener.mock.calls[0]?.[0].autoSync).toBe(true)
+  })
+
+  it('falls back to defaults when the file is corrupt', () => {
+    const file = tempFile()
+    writeFileSync(file, '{not json', 'utf8')
+    expect(new SettingsStore(file).get()).toEqual(DEFAULT_SETTINGS)
+  })
+})
