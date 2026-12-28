@@ -28,7 +28,7 @@ const [appDir] = await packager({
   overwrite: true,
   icon: join(root, 'resources', 'icon.ico'),
   // PowerShell cannot read files inside an asar archive, so the bridge ships beside it.
-  extraResource: ['smtc-bridge.ps1', 'tray.ico', 'icon.ico'].map((f) => join(root, 'resources', f)),
+extraResource: ['smtc-bridge.ps1', 'spotify-control.ps1', 'tray.ico', 'icon.ico'].map((f) => join(root, 'resources', f)),
   ignore: [
     // Every library is bundled into out/ by electron-vite, so nothing from node_modules ships.
     /^\/node_modules(\/|$)/,
