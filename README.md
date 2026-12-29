@@ -2,14 +2,15 @@
 
 A minimal Windows system-tray visualizer that lights up synced song lyrics one word at a time. Works with Spotify, Apple Music, and any Windows media player.
 
-[![Latest Release](https://shields.io)](https://github.com)
-![Windows 10 / 11](https://shields.io)
-![License: MIT](https://shields.io)
+[![Latest Release](https://img.shields.io/github/v/release/Vaibhav-alive/echoform?color=ca415e&label=download)](https://github.com/Vaibhav-alive/echoform/releases/latest)
+
+![Windows 10 / 11](https://img.shields.io)
+![License: MIT](https://img.shields.io)
 
 ---
 
 ## Preview
-| :---: | :---: |
+
 | ![Echoform Preview 1](docs/media/clip-1.gif) | ![Echoform Preview 2](docs/media/clip-2.gif) |
 
 
