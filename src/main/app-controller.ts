@@ -299,7 +299,7 @@ export class AppController {
     this.stage.update(
       {
         track: this.track,
-        lyrics: hasLyrics ? this.timed : null,
+        lyrics: hasLyrics ? this.timed : null, status: this.status,
         style: s.style,
         palette: this.palette(),
         coverPalette: this.albumPalette,

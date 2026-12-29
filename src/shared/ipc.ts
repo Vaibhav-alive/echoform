@@ -19,6 +19,7 @@ export const IPC = {
 } as const
 
 export interface StageConfig {
+  status?: import('./types').LyricsStatus
   style: StyleId
   mode: ShowOn
   palette: Palette

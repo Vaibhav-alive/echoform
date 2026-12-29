@@ -148,15 +148,20 @@ export function createCinematic(): StageStyle {
         n.classList.toggle('now', now || gone)
         n.classList.toggle('cine-tinted', (hashSigned(i + 313) + 1) / 2 < 0.34)
         n.toggleAttribute('data-style-focus', now)
-        setStyle(n, 'text-shadow', gone ? '0 .1em .08em #fff9, 0 .22em .14em #fff6, 0 .38em .2em #fff3' : '')
-        const fit = Math.min(1, (W * 0.8) / Math.max(1, (n.offsetWidth / (parseFloat(n.style.fontSize) || 16)) * size * grown))
-        const half = ((n.offsetWidth || 0) / 2) * 1.05
+        setStyle(n, 'text-shadow', gone ? '0 .22em .14em #fff6' : '')
+        // One font size per word and growth by scaling, so big text is not laid out again every frame.
+        setStyle(n, 'font-size', `${(size * 1.05).toFixed(0)}px`)
+        const width = n.offsetWidth || 1
+        const wanted = grown / 1.05
+        const scale = wanted * Math.min(1, (W * 0.75) / Math.max(1, width * wanted))
+        const half = (width * scale) / 2
         x = clamp(x, half, Math.max(half, W - half))
-        setStyle(n, 'font-size', `${(size * grown * fit).toFixed(0)}px`)
         setStyle(n, 'z-index', now ? '3' : '1')
-        setStyle(n, 'transform', `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${stretch.toFixed(3)})`)
+        setStyle(n, 'transform', `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${(scale * stretch).toFixed(3)})`)
         setStyle(n, 'opacity', opacity.toFixed(2))
-        setStyle(n, 'filter', blur < 0.5 ? 'none' : `blur(${blur.toFixed(0)}px)`)
+        // Large blurs are the costliest part: cap them and change them in steps.
+        const soft = Math.min(8, Math.round(blur / 2) * 2)
+        setStyle(n, 'filter', soft ? `blur(${soft}px)` : 'none')
       }
       // The streaks head the way the new word is going: from its spot to the middle.
       const at = spots.get(c)

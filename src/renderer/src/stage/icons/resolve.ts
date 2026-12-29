@@ -1,3 +1,4 @@
+import { EMOJI_ICONS } from './emoji-flat'
 import { FLUENT_ICONS } from './fluent.gen'
 import { lemmaCandidates } from './lemma'
 import { WORD_ICONS } from './word-map'
@@ -36,6 +37,8 @@ export function resolveIcon(word: string): IconRef | null {
 export function inlineIconHtml(word: string): string {
   const ref = resolveIcon(word)
   if (!ref) return ''
+  const flat = ref.kind === 'emoji' ? EMOJI_ICONS[ref.char] : undefined
+  if (flat) return `<span class="visual-icon inline-icon">${fluentSvg(flat, 'currentColor')}</span>`
   return ref.kind === 'emoji'
     ? monoEmoji(ref.char)
     : `<span class="visual-icon inline-icon">${fluentSvg(ref, 'currentColor')}</span>`

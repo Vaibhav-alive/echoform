@@ -1,3 +1,4 @@
+import { showStatus } from './status-pill'
 import { tighten } from './tighten'
 import { STYLE_LABELS } from '@shared/types'
 import { activeWordIndex } from './model'
@@ -150,6 +151,7 @@ function applyStateNow(state: StageState): void {
     state.config.style === 'cinematic' ? (state.config.coverPalette ?? state.config.palette) : state.config.palette
   )
   cover.setTrack(state.track)
+  showStatus(state.config.status, state.track)
   mini.setTrack(state.track)
   // A new song fades in instead of popping.
   const song = state.track ? state.track.title + '|' + state.track.artist : ''

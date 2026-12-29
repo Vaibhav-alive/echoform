@@ -480,3 +480,7 @@ body[data-mode='lock'] .cover.show .cover-player { pointer-events: auto; z-index
 .cover-player em { cursor: pointer; }
 .cover-player p button { border: 0; background: none; color: inherit; font: inherit; letter-spacing: 0; padding: 0.4vh 1.8vh; border-radius: 1vh; }
 .cover-player p button:hover { background: #ffffff24; }
+
+/* Sung word keeps its case and weight. */
+.cine-word { will-change: transform, opacity; }
+.cine-word.now { font-weight: 300; text-transform: none; letter-spacing: -0.015em; text-shadow: 0 0 14px #fff8; }

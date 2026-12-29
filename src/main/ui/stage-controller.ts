@@ -20,6 +20,7 @@ interface StageWindow {
 }
 
 export interface StageContent {
+  status?: import('@shared/types').LyricsStatus
   track: TrackInfo | null
   lyrics: TimedLyrics | null
   style: StyleId
@@ -429,6 +430,7 @@ export class StageController {
         palette: c.palette,
         coverPalette: c.coverPalette,
         offsetMs: c.offsetMs,
+        status: c.status,
         art: c.art,
         mode: sw.kind === 'lock' ? 'lock' : 'always',
         ...this.layoutFor(sw)
