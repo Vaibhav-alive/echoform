@@ -91,7 +91,7 @@ body[data-mode='lock'] {
   inset: 0;
   overflow: hidden;
   font-family: 'Inter Variable', 'Segoe UI Variable Display', 'Segoe UI', sans-serif;
-  font-weight: 700;
+  font-weight: 900;
   font-synthesis: none;
   text-rendering: geometricPrecision;
 }
@@ -411,13 +411,13 @@ body[data-mode='always'] .edge { display: none; }
 .cine-word.now > span { scale: calc(1 + var(--beat, 0) * 0.34); }
 
 /* Waiting words are light; only the sung one is heavy, capital and bright. */
-.cine-word { font-weight: 500; }
+.cine-word { font-weight: 900; }
 .cine-word.now { font-weight: 900; text-transform: uppercase; text-shadow: 0 0 0.3em #fff8, 0 0.05em 0.3em #000c; }
 .cine-word > span, .cine-word.now > span { scale: 1; }
 
 .cine-word, .cine-ghost { font-family: 'Outfit Variable', 'Inter Variable', sans-serif; letter-spacing: -0.015em; }
-.cine-word { font-weight: 300; }
-.cine-word.now { font-weight: 800; letter-spacing: 0.01em; }
+.cine-word { font-weight:900; }
+.cine-word.now { font-weight: 900; letter-spacing: 0.01em; }
 
 .cine-word {
   transition: color 760ms cubic-bezier(.22,.61,.36,1), text-shadow 760ms cubic-bezier(.22,.61,.36,1);
@@ -483,4 +483,4 @@ body[data-mode='lock'] .cover.show .cover-player { pointer-events: auto; z-index
 
 /* Sung word keeps its case and weight. */
 .cine-word { will-change: transform, opacity; }
-.cine-word.now { font-weight: 300; text-transform: none; letter-spacing: -0.015em; text-shadow: 0 0 14px #fff8; }
+.cine-word.now { font-weight: 900; text-transform: none; letter-spacing: -0.015em; text-shadow: 0 0 14px #fff8; }
